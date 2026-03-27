@@ -1,0 +1,32 @@
+packages:
+  "framer-motion": "For elegant page transitions and scroll animations fitting a luxury brand"
+  "react-hook-form": "For robust form state management"
+  "@hookform/resolvers": "For Zod validation integration with forms"
+  "zod": "For client-side form validation schemas"
+  "date-fns": "For formatting order dates elegantly"
+  "lucide-react": "For beautiful consistent iconography"
+  "clsx": "For conditional class name joining"
+  "tailwind-merge": "For merging tailwind classes without conflicts"
+
+images:
+  - path: "artifacts/jewellery-shop/public/images/hero-bg.png"
+    description: "Extremely luxurious and dark, cinematic lighting, a stunning golden diamond necklace displayed on black velvet, premium jewellery boutique aesthetic, high resolution"
+    aspect_ratio: "16:9"
+  - path: "artifacts/jewellery-shop/public/images/category-rings.png"
+    description: "Close up of an elegant diamond engagement ring on a dark reflective surface, gold accents, premium luxury lighting"
+    aspect_ratio: "1:1"
+  - path: "artifacts/jewellery-shop/public/images/category-necklaces.png"
+    description: "A delicate gold pendant necklace on a sleek black display bust, dramatic studio lighting, luxury aesthetic"
+    aspect_ratio: "1:1"
+  - path: "artifacts/jewellery-shop/public/images/category-bracelets.png"
+    description: "A stack of fine gold and diamond tennis bracelets on a dark marble surface, sparkling reflections"
+    aspect_ratio: "1:1"
+  - path: "artifacts/jewellery-shop/public/images/category-earrings.png"
+    description: "A pair of exquisite diamond drop earrings catching the light on a dark charcoal background"
+    aspect_ratio: "1:1"
+
+notes:
+  - Using pre-generated React Query hooks from @workspace/api-client-react
+  - Authentication token is stored in localStorage as 'token'
+  - Assuming customFetch reads the 'token' from localStorage for Authorization header
+  - Admin access is determined by user.isAdmin boolean from /api/auth/me

@@ -1,0 +1,109 @@
+@import url('https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap');
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: 'Lato', sans-serif;
+  --font-display: 'Playfair Display', serif;
+
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-border: hsl(var(--border));
+  --color-ring: hsl(var(--ring));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+}
+
+:root {
+  /* Warm cream white */
+  --background: 36 33% 97%;
+  /* Near black */
+  --foreground: 0 0% 8%;
+  
+  /* Rich gold */
+  --primary: 43 74% 49%;
+  --primary-foreground: 0 0% 100%;
+  
+  /* Dark charcoal for secondary elements */
+  --secondary: 0 0% 15%;
+  --secondary-foreground: 36 33% 97%;
+  
+  /* Soft grey/gold for muted elements */
+  --muted: 40 20% 90%;
+  --muted-foreground: 0 0% 40%;
+  
+  /* Accent gold */
+  --accent: 43 74% 49%;
+  --accent-foreground: 0 0% 100%;
+  
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 100%;
+  
+  --border: 40 20% 85%;
+  --ring: 43 74% 49%;
+  
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 8%;
+
+  --radius: 0rem; /* Sharp edges for luxury feel */
+}
+
+.dark {
+  /* True luxury dark mode */
+  --background: 0 0% 5%;
+  --foreground: 36 33% 97%;
+  
+  --primary: 43 74% 49%;
+  --primary-foreground: 0 0% 10%;
+  
+  --secondary: 0 0% 12%;
+  --secondary-foreground: 36 33% 97%;
+  
+  --muted: 0 0% 15%;
+  --muted-foreground: 0 0% 65%;
+  
+  --accent: 43 74% 49%;
+  --accent-foreground: 0 0% 10%;
+  
+  --border: 0 0% 20%;
+  --ring: 43 74% 49%;
+  
+  --card: 0 0% 7%;
+  --card-foreground: 36 33% 97%;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased font-sans selection:bg-primary/30;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    @apply font-normal tracking-wide;
+  }
+}
+
+/* Custom Scrollbar for luxury feel */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: hsl(var(--background));
+}
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+}
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--primary));
+}
