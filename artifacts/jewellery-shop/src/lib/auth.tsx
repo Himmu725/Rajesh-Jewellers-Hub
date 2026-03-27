@@ -1,6 +1,10 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
-import { User, useGetCurrentUser } from "@workspace/api-client-react";
+import { User, useGetCurrentUser, setAuthTokenGetter } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
+
+// Wire up the token getter once at module load so ALL API requests
+// automatically include the Authorization: Bearer header
+setAuthTokenGetter(() => localStorage.getItem("token"));
 
 interface AuthContextType {
   user: User | null;
