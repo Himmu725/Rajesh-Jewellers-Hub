@@ -16,6 +16,7 @@ import Register from "@/pages/register";
 import Orders from "@/pages/orders";
 import OrderConfirmation from "@/pages/order-confirmation";
 import AdminDashboard from "@/pages/admin/index";
+import LiveRates from "@/pages/rates";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -42,6 +43,7 @@ function Router() {
           <Route path="/orders" component={Orders} />
           <Route path="/order-confirmation/:id" component={OrderConfirmation} />
           <Route path="/admin" component={AdminDashboard} />
+          <Route path="/rates" component={LiveRates} />
           <Route component={NotFound} />
         </Switch>
       </main>

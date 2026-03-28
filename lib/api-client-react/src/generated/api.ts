@@ -24,6 +24,7 @@ import type {
   ErrorResponse,
   HealthStatus,
   ListProductsParams,
+  LiveRates,
   LoginRequest,
   MessageResponse,
   Order,
@@ -31,6 +32,7 @@ import type {
   Product,
   ProductRequest,
   RegisterRequest,
+  UpdateRatesRequest,
   User,
 } from "./api.schemas";
 
@@ -1597,3 +1599,164 @@ export function useAdminListOrders<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * @summary Get current gold and silver rates
+ */
+export const getGetLiveRatesUrl = () => {
+  return `/api/rates`;
+};
+
+export const getLiveRates = async (
+  options?: RequestInit,
+): Promise<LiveRates> => {
+  return customFetch<LiveRates>(getGetLiveRatesUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetLiveRatesQueryKey = () => {
+  return [`/api/rates`] as const;
+};
+
+export const getGetLiveRatesQueryOptions = <
+  TData = Awaited<ReturnType<typeof getLiveRates>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getLiveRates>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetLiveRatesQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getLiveRates>>> = ({
+    signal,
+  }) => getLiveRates({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getLiveRates>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetLiveRatesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getLiveRates>>
+>;
+export type GetLiveRatesQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get current gold and silver rates
+ */
+
+export function useGetLiveRates<
+  TData = Awaited<ReturnType<typeof getLiveRates>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getLiveRates>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetLiveRatesQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Admin - update gold and silver rates
+ */
+export const getUpdateRatesUrl = () => {
+  return `/api/admin/rates`;
+};
+
+export const updateRates = async (
+  updateRatesRequest: UpdateRatesRequest,
+  options?: RequestInit,
+): Promise<LiveRates> => {
+  return customFetch<LiveRates>(getUpdateRatesUrl(), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(updateRatesRequest),
+  });
+};
+
+export const getUpdateRatesMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateRates>>,
+    TError,
+    { data: BodyType<UpdateRatesRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateRates>>,
+  TError,
+  { data: BodyType<UpdateRatesRequest> },
+  TContext
+> => {
+  const mutationKey = ["updateRates"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateRates>>,
+    { data: BodyType<UpdateRatesRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return updateRates(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateRatesMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateRates>>
+>;
+export type UpdateRatesMutationBody = BodyType<UpdateRatesRequest>;
+export type UpdateRatesMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Admin - update gold and silver rates
+ */
+export const useUpdateRates = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateRates>>,
+    TError,
+    { data: BodyType<UpdateRatesRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateRates>>,
+  TError,
+  { data: BodyType<UpdateRatesRequest> },
+  TContext
+> => {
+  return useMutation(getUpdateRatesMutationOptions(options));
+};

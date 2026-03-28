@@ -472,6 +472,50 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /rates:
+    get:
+      operationId: getLiveRates
+      tags: [rates]
+      summary: Get current gold and silver rates
+      responses:
+        "200":
+          description: Current rates
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LiveRates"
+
+  /admin/rates:
+    put:
+      operationId: updateRates
+      tags: [admin]
+      summary: Admin - update gold and silver rates
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateRatesRequest"
+      responses:
+        "200":
+          description: Rates updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LiveRates"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -712,3 +756,32 @@ components:
           type: string
       required:
         - shippingAddress
+
+    LiveRates:
+      type: object
+      properties:
+        id:
+          type: integer
+        goldRate:
+          type: number
+        silverRate:
+          type: number
+        lastUpdated:
+          type: string
+          format: date-time
+      required:
+        - id
+        - goldRate
+        - silverRate
+        - lastUpdated
+
+    UpdateRatesRequest:
+      type: object
+      properties:
+        goldRate:
+          type: number
+        silverRate:
+          type: number
+      required:
+        - goldRate
+        - silverRate

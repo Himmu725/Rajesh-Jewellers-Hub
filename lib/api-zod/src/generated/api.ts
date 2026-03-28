@@ -409,3 +409,28 @@ export const AdminListOrdersResponseItem = zod.object({
     .optional(),
 });
 export const AdminListOrdersResponse = zod.array(AdminListOrdersResponseItem);
+
+/**
+ * @summary Get current gold and silver rates
+ */
+export const GetLiveRatesResponse = zod.object({
+  id: zod.number(),
+  goldRate: zod.number(),
+  silverRate: zod.number(),
+  lastUpdated: zod.date(),
+});
+
+/**
+ * @summary Admin - update gold and silver rates
+ */
+export const UpdateRatesBody = zod.object({
+  goldRate: zod.number(),
+  silverRate: zod.number(),
+});
+
+export const UpdateRatesResponse = zod.object({
+  id: zod.number(),
+  goldRate: zod.number(),
+  silverRate: zod.number(),
+  lastUpdated: zod.date(),
+});

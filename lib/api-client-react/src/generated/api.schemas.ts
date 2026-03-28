@@ -105,6 +105,18 @@ export interface PlaceOrderRequest {
   shippingAddress: string;
 }
 
+export interface LiveRates {
+  id: number;
+  goldRate: number;
+  silverRate: number;
+  lastUpdated: string;
+}
+
+export interface UpdateRatesRequest {
+  goldRate: number;
+  silverRate: number;
+}
+
 export type ListProductsParams = {
   category?: string;
   search?: string;

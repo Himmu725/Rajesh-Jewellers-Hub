@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { useLocation } from "wouter";
-import { useAdminListProducts, useAdminListOrders, useAdminDeleteProduct, useAdminCreateProduct, useAdminUpdateProduct } from "@workspace/api-client-react";
+import { useAdminListProducts, useAdminListOrders, useAdminDeleteProduct, useAdminCreateProduct, useAdminUpdateProduct, useGetLiveRates, useUpdateRates } from "@workspace/api-client-react";
 import { LuxuryButton } from "@/components/ui/LuxuryButton";
 import { Input } from "@/components/ui/Input";
 import { formatPrice } from "@/lib/utils";
@@ -26,7 +26,7 @@ type ProductForm = z.infer<typeof productSchema>;
 export default function AdminDashboard() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
-  const [tab, setTab] = useState<"products" | "orders">("products");
+  const [tab, setTab] = useState<"products" | "orders" | "rates">("products");
   
   if (!user || !user.isAdmin) {
     setLocation("/");
@@ -51,12 +51,18 @@ export default function AdminDashboard() {
             >
               Orders
             </button>
+            <button 
+              onClick={() => setTab("rates")}
+              className={`uppercase tracking-widest text-sm font-semibold transition-colors pb-2 border-b-2 ${tab === "rates" ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+            >
+              Live Rates
+            </button>
           </div>
         </div>
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {tab === "products" ? <ProductsManager /> : <OrdersManager />}
+        {tab === "products" ? <ProductsManager /> : tab === "orders" ? <OrdersManager /> : <RatesManager />}
       </div>
     </div>
   );
@@ -248,6 +254,117 @@ function OrdersManager() {
             )}
           </tbody>
         </table>
+      </div>
+    </div>
+  );
+}
+
+function RatesManager() {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const { data: rates, isLoading } = useGetLiveRates({});
+  const [goldRate, setGoldRate] = useState<string>("");
+  const [silverRate, setSilverRate] = useState<string>("");
+
+  // Pre-fill once rates load
+  if (rates && goldRate === "" && silverRate === "") {
+    setGoldRate(String(Math.round(rates.goldRate)));
+    setSilverRate(String(Math.round(rates.silverRate)));
+  }
+
+  const updateMutation = useUpdateRates({
+    mutation: {
+      onSuccess: () => {
+        toast({ title: "Rates updated successfully", description: "Live rates page will reflect the new prices." });
+        queryClient.invalidateQueries({ queryKey: ["/api/rates"] });
+      },
+      onError: () => {
+        toast({ title: "Failed to update rates", variant: "destructive" });
+      },
+    },
+  });
+
+  const handleUpdate = () => {
+    const gold = parseFloat(goldRate);
+    const silver = parseFloat(silverRate);
+    if (isNaN(gold) || isNaN(silver) || gold <= 0 || silver <= 0) {
+      toast({ title: "Please enter valid rates", variant: "destructive" });
+      return;
+    }
+    updateMutation.mutate({ data: { goldRate: gold, silverRate: silver } });
+  };
+
+  if (isLoading) return <div>Loading rates...</div>;
+
+  const lastUpdated = rates?.lastUpdated
+    ? new Date(rates.lastUpdated).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })
+    : "—";
+
+  return (
+    <div className="max-w-2xl">
+      <h2 className="font-display text-2xl mb-2">Manage Live Rates</h2>
+      <p className="text-muted-foreground text-sm mb-8">
+        Update the gold and silver rates displayed on the public Live Rates page.
+        Last updated: <span className="text-foreground font-medium">{lastUpdated}</span>
+      </p>
+
+      {/* Current rates preview */}
+      <div className="grid grid-cols-2 gap-4 mb-8">
+        <div className="bg-yellow-950/30 border border-yellow-800/30 rounded-xl p-5">
+          <p className="text-yellow-400 text-xs font-semibold uppercase tracking-widest mb-1">Current Gold Rate</p>
+          <p className="font-display text-2xl text-yellow-300">
+            ₹{rates?.goldRate ? Number(rates.goldRate).toLocaleString("en-IN") : "60,000"}
+          </p>
+          <p className="text-yellow-400/60 text-xs mt-1">per 10 grams</p>
+        </div>
+        <div className="bg-slate-900/40 border border-slate-700/30 rounded-xl p-5">
+          <p className="text-slate-300 text-xs font-semibold uppercase tracking-widest mb-1">Current Silver Rate</p>
+          <p className="font-display text-2xl text-slate-200">
+            ₹{rates?.silverRate ? Number(rates.silverRate).toLocaleString("en-IN") : "70,000"}
+          </p>
+          <p className="text-slate-400/60 text-xs mt-1">per kilogram</p>
+        </div>
+      </div>
+
+      {/* Update form */}
+      <div className="bg-card border border-border p-6 space-y-6">
+        <h3 className="font-display text-xl text-primary">Update Rates</h3>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <label className="text-xs text-muted-foreground uppercase tracking-widest font-medium">
+              Gold Rate (₹ per 10g)
+            </label>
+            <Input
+              type="number"
+              value={goldRate}
+              onChange={(e) => setGoldRate(e.target.value)}
+              placeholder="e.g. 65000"
+              min="0"
+            />
+          </div>
+          <div className="space-y-2">
+            <label className="text-xs text-muted-foreground uppercase tracking-widest font-medium">
+              Silver Rate (₹ per kg)
+            </label>
+            <Input
+              type="number"
+              value={silverRate}
+              onChange={(e) => setSilverRate(e.target.value)}
+              placeholder="e.g. 75000"
+              min="0"
+            />
+          </div>
+        </div>
+
+        <div className="flex justify-end">
+          <LuxuryButton
+            onClick={handleUpdate}
+            disabled={updateMutation.isPending}
+          >
+            {updateMutation.isPending ? "Updating..." : "Update Rates"}
+          </LuxuryButton>
+        </div>
       </div>
     </div>
   );
