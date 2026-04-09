@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "Rajesh & Sons Mobile",
-    "slug": "jewellery-mobile",
+    "name": "R & S Jewellers",
+    "slug": "rsjewellers",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "jewellery-mobile",
+    "scheme": "rsjewellers",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
@@ -14,9 +14,12 @@
       "backgroundColor": "#ffffff"
     },
     "ios": {
-      "supportsTablet": false
+      "supportsTablet": false,
+      "bundleIdentifier": "com.rsjewellers.app"
     },
-    "android": {},
+    "android": {
+      "package": "com.rsjewellers.app"
+    },
     "web": {
       "favicon": "./assets/images/icon.png"
     },
